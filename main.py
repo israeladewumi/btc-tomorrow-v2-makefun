@@ -4,10 +4,11 @@ Mechanism, in one paragraph: BTC crashed from $60,682 (2 Dec high) to
 $40,703 (5 Dec low), V-recovered, and on 9 Dec ripped to $51,078,
 closing at $50,430 -- the first close above $50,000 since the crash.
 That breakout then failed completely: on 10 Dec price opened at its
-high ($50,428.1) and fell all day to close at $46,866.6, $220 off
-the $46,646.4 low, breaking the $48,737 retest level the prior
-entry relied on and closing back under the 9 Dec impulse low
-($46,800). An open-equals-high bar closing on its low after a failed
+high ($50,428.1) and fell all day, piercing the 9 Dec impulse low
+($46,800) to print $46,646.4 and closing at $46,866.6 -- $220 off
+the low and just $67 back above the impulse base it had broken.
+The $48,737 retest level the prior entry relied on broke with it.
+An open-equals-high bar closing on its low after a failed
 $50k breakout leaves breakout buyers trapped with no bid underneath:
 the 10 Dec low at $46,646 is the last line, and it is untested from
 below. Tomorrow, 12 Dec, is a Saturday with no US data print
@@ -48,6 +49,8 @@ DEC10_LOW = 46646.4    # 10 Dec low: untested trigger under spot
 DEC10_CLOSE = 46866.6  # 10 Dec close: $220.20 off the low
 SPOT_AT_BUILD = 47083.30  # Kraken last at 2026-12-11T00:43:59Z
 COINBASE_SPOT = 47079.64  # Coinbase BTC-USD at 2026-12-11T00:44:01Z
+SPOT_RECHECK = 47083.40   # Kraken last re-fetched 2026-12-11T00:46:36Z
+COINBASE_RECHECK = 47092.16  # Coinbase BTC-USD at 00:46:37Z re-fetch
 ATR14 = 4107.53        # mean true range, 14 full days to 10 Dec
 
 # Crash shelf: the level two separate crash-week lows defended.
@@ -163,6 +166,13 @@ def validate_call(text):
         # Kraken within $5.
         "trigger_ahead_of_price": SPOT_AT_BUILD > TRIGGER,
         "coinbase_crosscheck_agrees": abs(COINBASE_SPOT - SPOT_AT_BUILD) <= 5,
+        # Re-fetch evidence (00:46:36Z, three minutes after the
+        # build fetch): spot had not moved $1 and still sat above
+        # the trigger, with Coinbase within $9 -- the setup was
+        # live at build, not a stale tick.
+        "recheck_spot_stable": abs(SPOT_RECHECK - SPOT_AT_BUILD) <= 5
+        and SPOT_RECHECK > TRIGGER,
+        "recheck_coinbase_agrees": abs(COINBASE_RECHECK - SPOT_RECHECK) <= 10,
         # Extension discipline: the move from spot to target
         # ($2,561.23, -5.44%) fits inside one ATR14 day ($4,107.53)
         # and inside the 9 Dec impulse range ($4,277.80) the market
